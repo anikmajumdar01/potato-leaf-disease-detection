@@ -1,8 +1,46 @@
 # Crop Disease Diagnosis System (Potato Leaf)
 
-A lightweight, end-to-end computer vision and deep learning web application designed for diagnosing potato leaf diseases on low-end smartphones. Developed as the final project for **CSE553 (Computer Vision)** at the **Department of Electrical and Computer Engineering, North South University**.
+A lightweight, end-to-end computer vision and deep learning web application designed for diagnosing potato leaf diseases on low-end smartphones. Developed as the final project for **CSE553/CSE468 (Computer Vision)** at the **Department of Electrical and Computer Engineering, North South University**.
 
 The system integrates classical OpenCV preprocessing (CLAHE color correction and HSV background masking) with a transfer-learned **MobileNetV2** classifier, **Grad-CAM** visual explainability, automated disease severity estimation, and localized Bangla treatment recommendations sourced from **BARI & DAE (Krishoker Janala)**.
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A["User Input (Smartphone / Web Browser)<br/>Image Upload or Live Camera Capture"] --> B["OpenCV Preprocessing Pipeline"]
+    
+    subgraph CV ["Computer Vision Module"]
+        B --> B1["Gaussian Blur (3x3) + LAB-Space CLAHE<br/>(Illumination & Color Normalization)"]
+        B1 --> B2["HSV Background Masking + Morphological Closing<br/>(Leaf Tissue Isolation)"]
+        B2 --> B3["Resize (224x224) & ImageNet Normalization"]
+    end
+
+    B3 --> C["PyTorch MobileNetV2 Classifier<br/>(Transfer Learning + Class-Weighted Loss)"]
+    B --> D["HSV Lesion Segmentation<br/>(Infected Area / Total Leaf Area)"]
+
+    C --> E["Disease Prediction & Confidence Score"]
+    C --> F["Grad-CAM Explainability<br/>(Activation Heatmap Overlay)"]
+    D --> G["Disease Severity Estimation (%)"]
+
+    E --> H["Bangla Localization Database<br/>(BARI & DAE - Krishoker Janala)"]
+
+    H --> I["Modular Streamlit Web UI (HTML / CSS / JS)"]
+    F --> I
+    G --> I
+
+    I --> J["Final Diagnostic Report<br/>Bangla Name, Symptoms, Remedies, Severity %, Grad-CAM & Response Time"]
+```
+
+### Pipeline Overview
+1. **Input Acquisition:** Users upload a potato leaf photo or capture one on-demand using a smartphone camera via the Streamlit interface.
+2. **CV Preprocessing:** The raw image undergoes Gaussian smoothing, LAB-space CLAHE for outdoor lighting normalization, and HSV-based background masking to remove soil/background noise.
+3. **Parallel Inference & Analysis:**
+   - **Classification & XAI:** The preprocessed tensor is passed through the fine-tuned **MobileNetV2** model to predict the disease class and generate a **Grad-CAM** heatmap from the final convolutional layer.
+   - **Severity Estimation:** OpenCV segments healthy green tissue versus brown/dark lesions in HSV space to compute the percentage of infected leaf area.
+4. **Localization & Output:** The predicted class is mapped to the **BARI/DAE Bangla database**, rendering the diagnosis, symptoms, treatment remedies, visual overlays, and real-time inference latency in a mobile-friendly UI.
 
 ---
 
@@ -102,8 +140,8 @@ The application will open in your default browser at `http://localhost:8501`.
 | Member | Key Contributions |
 | :--- | :--- |
 | **Anik Kumar Majumdar** | - Designed and implemented the end-to-end **PyTorch MobileNetV2** transfer learning architecture and class-weighted training pipeline.<br>- Engineered custom **OpenCV preprocessing modules** (`ColorCorrectionCLAHE` and `BackgroundMaskingHSV`) and conducted the **ablation study**.<br>- Implemented **Grad-CAM** visual explainability and HSV-based **disease severity estimation**.<br>- Built and integrated the modular **Streamlit web application** with separated HTML, CSS, and JavaScript assets and real-time inference tracking. |
-| **Tirtho Mojumdar** | - Curated, structured, and verified the **PlantVillage Potato Leaf Diseases** dataset splits (`train`/`val`) for consistent evaluation.<br>- Performed dataset summary and **class distribution analysis** to identify class imbalance across disease categories.<br>- Assisted with **data augmentation** configuration (`RandomHorizontalFlip`, `RandomRotation`, `ColorJitter`) and training validation.<br>- Generated and analyzed model evaluation outputs, including the **Confusion Matrix**, **Classification Report**, and **Learning Curves**. |
-| **Shatabdi Biswas** | - Researched and compiled the **Bangla localization database** covering disease names, visual symptoms, and actionable remedies.<br>- Verified agricultural treatment guidelines and integrated authoritative references from **BARI & DAE (Krishoker Janala)**.<br>- Conducted end-to-end **UI/UX testing** across both image upload and live camera capture modes to validate usability.<br>- Evaluated **inference latency** and Bangla text rendering across varying image resolutions and mobile viewports to ensure low-end smartphone compatibility. |
+| **Tirtho Mojumdar** | - Curated, structured, and verified the **PlantVillage Potato Leaf Diseases** dataset splits (`train`/`val`) for leak-free evaluation.<br>- Performed dataset profiling and **class distribution analysis** to quantify class imbalance and guide loss weighting.<br>- Configured the **data augmentation pipeline** (`RandomHorizontalFlip`, `RandomRotation`, `ColorJitter`) to improve generalization.<br>- Generated and analyzed model evaluation diagnostics, including the **Confusion Matrix**, **Classification Report**, and **Learning Curves**. |
+| **Shatabdi Biswas** | - Architected and structured the **Bangla localization knowledge base**, mapping model predictions to localized disease names, visual symptoms, and treatment protocols from **BARI & DAE (Krishoker Janala)**.<br>- Designed the **responsive frontend UI/UX assets** (`style.css`, `header.html`, `footer.html`, `script.js`), optimizing layout readability and Bangla typography for low-end smartphone screens.<br>- Conducted comprehensive **end-to-end functional testing** across image upload and on-demand camera capture workflows to validate edge-case handling.<br>- Benchmarked **CPU inference latency** and real-time response performance across varying image resolutions to ensure smooth accessibility on low-bandwidth devices. |
 
 ---
 
@@ -114,6 +152,6 @@ The application will open in your default browser at `http://localhost:8501`.
 
 ## Course Information
 
-- **Course:** CSE553/CSE468  (Computer Vision)
+- **Course:** CSE553/CSE468 (Computer Vision)
 - **Department:** Department of Electrical and Computer Engineering (ECE)
 - **Institution:** North South University (NSU)
